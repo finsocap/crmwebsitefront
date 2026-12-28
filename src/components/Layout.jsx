@@ -42,8 +42,7 @@ export default function Layout() {
       {!collapsed && (
         <aside className="w-56 shrink-0 bg-zinc-50/70 border-r border-zinc-200 flex flex-col">
           <div className="h-14 px-4 flex items-center gap-2.5 border-b border-zinc-200/80">
-            <div className="w-7 h-7 rounded-lg bg-zinc-950 text-white font-semibold flex items-center justify-center text-xs">F</div>
-            <span className="text-sm font-semibold tracking-tight text-zinc-950">Finsocap CMS</span>
+            <img src="https://www.finsocap.com/images/Finsocap_logo.png" alt="Finsocap" className="h-7 w-auto object-contain" />
           </div>
 
           <nav className="flex-1 px-2.5 py-4 space-y-1">

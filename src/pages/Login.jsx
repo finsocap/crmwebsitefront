@@ -28,12 +28,10 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-zinc-50 p-4">
       <Card className="w-full max-w-sm p-7">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-8 h-8 rounded-lg bg-zinc-950 text-white font-semibold flex items-center justify-center text-sm">F</div>
-          <div>
-            <h1 className="text-base font-semibold text-zinc-950 tracking-tight">Finsocap CMS</h1>
-            <p className="text-xs text-zinc-500">Sign in to crm.finsocap.com</p>
-          </div>
+        <div className="mb-6">
+          <img src="https://www.finsocap.com/images/Finsocap_logo.png" alt="Finsocap" className="h-8 w-auto object-contain mb-3" />
+          <h1 className="text-base font-semibold text-zinc-950 tracking-tight">Sign in to CMS</h1>
+          <p className="text-xs text-zinc-500">crm.finsocap.com</p>
         </div>
         <ErrorBanner error={err} />
         <form onSubmit={onSubmit} className="space-y-4">
