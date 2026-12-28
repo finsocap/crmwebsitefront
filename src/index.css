@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@layer base {
+  html, body {
+    font-family: "Geist", "Geist Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-style: normal;
+  }
+  code, pre, .font-mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+html.dark {
+  color-scheme: dark;
+  filter: invert(0.92) hue-rotate(180deg);
+}
+html.dark img, html.dark iframe {
+  filter: invert(1) hue-rotate(180deg);
+}
