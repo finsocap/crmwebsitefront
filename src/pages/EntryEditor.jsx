@@ -4,6 +4,8 @@ import { Save, Rocket, Eye, History, SearchCheck, Plus, Trash2, ArrowLeft } from
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, Card, Badge, Button, Input, Select, Textarea, Modal, ErrorBanner, NoticeBanner, fmtDate } from '../components/UI';
+import ImagePicker from '../components/ImagePicker';
+import RichEditor from '../components/RichEditor';
 
 const LABELS = {
   hero: 'Hero Banner',
@@ -33,7 +35,7 @@ function SectionFields({ section, onChange }) {
     );
   }
   if (section.component === 'rich_text') {
-    return <Textarea label="Content" rows={5} value={p.html || ''} onChange={(e) => set('html', e.target.value)} placeholder="Write page or article content here…" />;
+    return <RichEditor value={p.html || ''} onChange={(html) => set('html', html)} />;
   }
   if (section.component === 'cta_banner') {
     return (
@@ -58,7 +60,14 @@ function SectionFields({ section, onChange }) {
     );
   }
   if (section.component === 'image') {
-    return <Input label="Image Slot / URL" value={p.slot || ''} onChange={(e) => set('slot', e.target.value)} placeholder="hero-image" />;
+    return (
+      <ImagePicker
+        label=""
+        url={p.url || p.slot || ''}
+        alt={p.alt || ''}
+        onChange={({ url, alt, mediaId }) => onChange({ props: { ...p, url, slot: url, alt, mediaId } })}
+      />
+    );
   }
   if (section.component === 'faq' || section.component === 'cards') {
     const list = Array.isArray(p.items) ? p.items : [];
@@ -105,7 +114,11 @@ export default function EntryEditor() {
     try {
       const [res, comp] = await Promise.all([api.getEntry(id, rev), api.listComponents({ limit: 100 })]);
       setItem(res.item);
-      setDoc({ ...res.document, sections: res.document.sections || [], links: res.document.links || [] });
+      const loadedSections = res.document.sections || [];
+      const initialSections = !loadedSections.length && res.item.kind === 'post'
+        ? [{ slot: 'body', component: 'rich_text', position: 0, props: { html: '' }, style: {}, overrides: {} }]
+        : loadedSections;
+      setDoc({ ...res.document, data: res.document.data || {}, sections: initialSections, links: res.document.links || [] });
       setComponents(comp.items || []);
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
@@ -222,6 +235,24 @@ export default function EntryEditor() {
             <Input label="Title" value={doc.title} onChange={(e) => setDoc({ ...doc, title: e.target.value })} />
             <Input label="URL Path" value={doc.path || ''} onChange={(e) => setDoc({ ...doc, path: e.target.value || null })} placeholder="/about" />
           </Card>
+
+          {item.kind === 'post' && (
+            <Card className="p-5 space-y-4">
+              <ImagePicker
+                label="Featured Blog Image"
+                url={doc.data?.featuredImage || ''}
+                alt={doc.data?.featuredAlt || ''}
+                onChange={({ url, alt }) => setDoc({ ...doc, data: { ...(doc.data || {}), featuredImage: url, featuredAlt: alt } })}
+              />
+              <Textarea
+                label="Short Summary / Excerpt"
+                rows={2}
+                value={doc.data?.summary || ''}
+                onChange={(e) => setDoc({ ...doc, data: { ...(doc.data || {}), summary: e.target.value } })}
+                placeholder="1–2 sentence summary shown on blog cards"
+              />
+            </Card>
+          )}
 
           {item.kind === 'redirect' ? (
             <Card className="p-5 space-y-4">
