@@ -35,10 +35,10 @@ export default function Dashboard() {
 
   const tiles = [
     { label: 'Drafts', value: ov?.drafts ?? '—', sub: 'Open & returned', to: '/admin/pages' },
-    { label: 'In review', value: ov?.review ?? '—', sub: 'Awaiting approval', to: '/admin/review' },
-    { label: 'Due soon', value: ov?.due ?? '—', sub: 'Next 24 hours', to: '/admin/calendar' },
-    { label: 'Open SEO issues', value: ov?.open ?? '—', sub: 'Active release', to: '/admin/issues' },
-    { label: 'Live release', value: ov?.release ? `#${ov.release}` : 'None', sub: 'Current production', to: '/admin/releases' },
+    { label: 'In review', value: ov?.review ?? '—', sub: 'Awaiting approval', to: '/admin/settings' },
+    { label: 'Due soon', value: ov?.due ?? '—', sub: 'Next 24 hours', to: '/admin/settings' },
+    { label: 'Open SEO issues', value: ov?.open ?? '—', sub: 'Active release', to: '/admin/settings' },
+    { label: 'Live release', value: ov?.release ? `#${ov.release}` : 'None', sub: 'Current production', to: '/admin/settings' },
   ];
 
   return (
@@ -99,7 +99,7 @@ export default function Dashboard() {
           <Card className="overflow-hidden">
             <div className="px-5 py-3.5 border-b border-zinc-100 flex items-center justify-between">
               <h2 className="font-semibold text-sm text-zinc-950">Scheduled</h2>
-              <Link to="/admin/calendar" className="text-xs text-zinc-500 hover:text-zinc-950">Calendar →</Link>
+              <Link to="/admin/settings" className="text-xs text-zinc-500 hover:text-zinc-950">Settings →</Link>
             </div>
             <div className="divide-y divide-zinc-100">
               {due.map((s) => (
@@ -116,7 +116,7 @@ export default function Dashboard() {
             <Card className="overflow-hidden">
               <div className="px-5 py-3.5 border-b border-zinc-100 flex items-center justify-between">
                 <h2 className="font-semibold text-sm text-zinc-950">Open SEO issues</h2>
-                <Link to="/admin/issues" className="text-xs text-zinc-500 hover:text-zinc-950">View all →</Link>
+                <Link to="/admin/settings" className="text-xs text-zinc-500 hover:text-zinc-950">View all →</Link>
               </div>
               <div className="divide-y divide-zinc-100">
                 {issues.map((i) => (
