@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Archive, RotateCcw, Search } from 'lucide-react';
+import { Plus, Archive, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, Card, Badge, Button, Input, Select, Modal, ErrorBanner, NoticeBanner, EmptyState, fmtDate } from '../components/UI';
@@ -66,6 +66,12 @@ export default function EntriesList({ title, subtitle, fixedKind, allowedKinds, 
       setNotice(row.archived ? `Restored "${row.title}"` : `Archived "${row.title}"`);
       load();
     } catch (e) { setErr(e); }
+  };
+
+  const removeEntry = async (row) => {
+    if (!confirm(`Permanently delete "${row.title}"?`)) return;
+    try { await api.deleteEntry(row.id); setNotice(`Deleted "${row.title}"`); load(); }
+    catch (e) { setErr(e); }
   };
 
   const kindChoices = allowedKinds || KINDS;
@@ -134,9 +140,14 @@ export default function EntriesList({ title, subtitle, fixedKind, allowedKinds, 
                   <td className="px-4 py-2.5 text-right space-x-1">
                     <Link to={`/admin/entries/${r.id}`}><Button size="sm" variant="secondary">Edit</Button></Link>
                     {can('edit') && (
-                      <Button size="sm" variant="ghost" onClick={() => toggleArchive(r)} title={r.archived ? 'Restore' : 'Archive'}>
-                        {r.archived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
-                      </Button>
+                      <>
+                        <Button size="sm" variant="ghost" onClick={() => toggleArchive(r)} title={r.archived ? 'Restore' : 'Archive'}>
+                          {r.archived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => removeEntry(r)} title="Delete">
+                          <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        </Button>
+                      </>
                     )}
                   </td>
                 </tr>

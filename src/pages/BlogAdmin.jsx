@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, Card, Badge, Button, Input, Select, Textarea, Modal, ErrorBanner, NoticeBanner, EmptyState } from '../components/UI';
@@ -47,7 +47,7 @@ export function PeoplePage() {
                 <td className="px-4 py-2.5 font-medium">{p.name}<div className="text-xs text-slate-400 truncate max-w-md">{p.bio}</div></td>
                 <td className="px-4 py-2.5 font-mono text-xs">{p.slug}</td>
                 <td className="px-4 py-2.5"><Badge value={p.active ? 'ready' : 'retired'} /></td>
-                <td className="px-4 py-2.5 text-right">{can('edit') && <Button size="sm" variant="secondary" onClick={() => setModal(p)}>Edit</Button>}</td>
+                <td className="px-4 py-2.5 text-right space-x-1">{can('edit') && (<><Button size="sm" variant="secondary" onClick={() => setModal(p)}>Edit</Button><Button size="sm" variant="ghost" onClick={async () => { if (!confirm(`Delete ${p.name}?`)) return; try { await api.deletePerson(p.id); setNotice(`Deleted ${p.name}`); load(); } catch (e) { setErr(e); } }}><Trash2 className="w-3.5 h-3.5 text-rose-600" /></Button></>)}</td>
               </tr>
             ))}
           </tbody>
@@ -115,7 +115,7 @@ export function TermsPage() {
                 <td className="px-4 py-2.5 text-xs capitalize">{t.kind}</td>
                 <td className="px-4 py-2.5 font-mono text-xs">{t.slug}</td>
                 <td className="px-4 py-2.5"><Badge value={t.active ? 'ready' : 'retired'} /></td>
-                <td className="px-4 py-2.5 text-right">{can('edit') && <Button size="sm" variant="secondary" onClick={() => setModal(t)}>Edit</Button>}</td>
+                <td className="px-4 py-2.5 text-right space-x-1">{can('edit') && (<><Button size="sm" variant="secondary" onClick={() => setModal(t)}>Edit</Button><Button size="sm" variant="ghost" onClick={async () => { if (!confirm(`Delete ${t.label}?`)) return; try { await api.deleteTerm(t.id); setNotice(`Deleted ${t.label}`); load(); } catch (e) { setErr(e); } }}><Trash2 className="w-3.5 h-3.5 text-rose-600" /></Button></>)}</td>
               </tr>
             ))}
           </tbody>

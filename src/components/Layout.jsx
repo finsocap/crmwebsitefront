@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, FileText, Briefcase, FolderTree, Layers, Palette, Menu as MenuIcon,
   Newspaper, Users as PeopleIcon, Tags, Image, Inbox, Calendar, Rocket, Search,
@@ -55,12 +55,24 @@ const NAV = [
 export default function Layout() {
   const { user, can, logout } = useAuth();
   const nav = useNavigate();
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [filter, setFilter] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [openGroups, setOpenGroups] = useState(() => {
+    const active = NAV.find((sec) => sec.items.some((i) => location.pathname.startsWith(i.to)));
+    return { Overview: true, Content: true, ...(active ? { [active.group]: true } : {}) };
+  });
   const menuRef = useRef(null);
   const searchRef = useRef(null);
+
+  useEffect(() => {
+    const active = NAV.find((sec) => sec.items.some((i) => location.pathname.startsWith(i.to)));
+    if (active) setOpenGroups((prev) => (prev[active.group] ? prev : { ...prev, [active.group]: true }));
+  }, [location.pathname]);
+
+  const toggleGroup = (group) => setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
 
   useEffect(() => {
     const onKey = (e) => {
@@ -108,31 +120,41 @@ export default function Layout() {
             </div>
           </div>
 
-          <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+          <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-2">
             {NAV.map((sec) => {
               const visible = sec.items.filter((i) => can(i.perm) && (!q || i.label.toLowerCase().includes(q)));
               if (!visible.length) return null;
+              const isOpen = Boolean(q || openGroups[sec.group]);
               return (
                 <div key={sec.group}>
-                  <div className="px-2.5 mb-1 text-[11px] font-medium text-zinc-400">{sec.group}</div>
-                  <div className="space-y-0.5">
-                    {visible.map(({ to, label, icon: Icon }) => (
-                      <NavLink
-                        key={to}
-                        to={to}
-                        className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition ${
-                            isActive
-                              ? 'bg-zinc-200/75 text-zinc-950 font-medium'
-                              : 'text-zinc-600 hover:bg-zinc-200/45 hover:text-zinc-950'
-                          }`
-                        }
-                      >
-                        <Icon className="w-4 h-4 shrink-0 text-zinc-500" />
-                        <span className="truncate">{label}</span>
-                      </NavLink>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(sec.group)}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/45 transition cursor-pointer"
+                  >
+                    <span>{sec.group}</span>
+                    <ChevronRight className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="mt-0.5 space-y-0.5">
+                      {visible.map(({ to, label, icon: Icon }) => (
+                        <NavLink
+                          key={to}
+                          to={to}
+                          className={({ isActive }) =>
+                            `flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition ${
+                              isActive
+                                ? 'bg-zinc-200/75 text-zinc-950 font-medium'
+                                : 'text-zinc-600 hover:bg-zinc-200/45 hover:text-zinc-950'
+                            }`
+                          }
+                        >
+                          <Icon className="w-4 h-4 shrink-0 text-zinc-500" />
+                          <span className="truncate">{label}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}

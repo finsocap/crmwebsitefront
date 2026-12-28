@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, ScanSearch } from 'lucide-react';
+import { RefreshCw, ScanSearch, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { PageHeader, Card, Badge, Button, Input, Select, Modal, ErrorBanner, NoticeBanner, EmptyState, fmtDate } from '../components/UI';
 
@@ -56,7 +56,7 @@ export function IssuesPage() {
                 <td className="px-4 py-2.5 font-mono text-xs">{i.code}</td>
                 <td className="px-4 py-2.5"><Badge value={i.state} /></td>
                 <td className="px-4 py-2.5 text-xs text-slate-500">{fmtDate(i.checked_at)}</td>
-                <td className="px-4 py-2.5 text-right">{i.state !== 'fixed' && <Button size="sm" variant="secondary" onClick={() => toggle(i)}>{i.state === 'open' ? 'Ignore' : 'Reopen'}</Button>}</td>
+                <td className="px-4 py-2.5 text-right space-x-1">{i.state !== 'fixed' && <Button size="sm" variant="secondary" onClick={() => toggle(i)}>{i.state === 'open' ? 'Ignore' : 'Reopen'}</Button>}<Button size="sm" variant="ghost" onClick={async () => { if (!confirm(`Delete issue #${i.id}?`)) return; try { await api.deleteIssue(i.id); setNotice(`Deleted issue #${i.id}`); load(); } catch (e) { setErr(e); } }}><Trash2 className="w-3.5 h-3.5 text-rose-600" /></Button></td>
               </tr>
             ))}
           </tbody>
@@ -160,6 +160,7 @@ export function ConnectionsPage() {
               <div className="flex gap-2 pt-2">
                 <Button size="sm" variant="secondary" onClick={() => setModal({ provider: prov, property: c?.property_key || '', vaultKey: '', enabled: !!c?.enabled })}>Configure</Button>
                 {c?.enabled && <Button size="sm" onClick={() => sync(prov)}><RefreshCw className="w-3.5 h-3.5" /> Sync 7d</Button>}
+                {c && <Button size="sm" variant="ghost" onClick={async () => { if (!confirm(`Delete ${prov.toUpperCase()} connection?`)) return; try { await api.deleteConnection(prov); setNotice(`Deleted ${prov.toUpperCase()}`); load(); } catch (e) { setErr(e); } }}><Trash2 className="w-3.5 h-3.5 text-rose-600" /></Button>}
               </div>
             </Card>
           );

@@ -77,6 +77,7 @@ export const api = {
   getEntry: (id, revision) => request('GET', `/entries/${id}`, { query: { revision } }),
   saveDraft: (id, body, version) => request('PUT', `/entries/${id}/draft`, { body, headers: version != null ? { 'If-Match': String(version) } : {} }),
   archiveEntry: (id, archived) => request('PATCH', `/entries/${id}`, { body: { archived } }),
+  deleteEntry: (id) => request('DELETE', `/entries/${id}`),
   listHistory: (id, query) => request('GET', `/entries/${id}/history`, { query }),
   restoreRevision: (id, revision, reason) => request('POST', `/entries/${id}/restore`, { body: { revision, reason } }),
   listCatalogue: (query) => request('GET', '/catalogue', { query }),
@@ -92,15 +93,18 @@ export const api = {
   rollbackRelease: (id, base, reason) => request('POST', `/releases/${id}/rollback`, { body: { base, reason } }),
   listSchedules: (query) => request('GET', '/schedules', { query }),
   createSchedule: (body) => request('POST', '/schedules', { body }),
+  updateSchedule: (id, body) => request('PATCH', `/schedules/${id}`, { body }),
   cancelSchedule: (id) => request('DELETE', `/schedules/${id}`),
 
   // Blog
   listPeople: (query) => request('GET', '/people', { query }),
   createPerson: (body) => request('POST', '/people', { body }),
   updatePerson: (id, body) => request('PATCH', `/people/${id}`, { body }),
+  deletePerson: (id) => request('DELETE', `/people/${id}`),
   listTerms: (query) => request('GET', '/terms', { query }),
   createTerm: (body) => request('POST', '/terms', { body }),
   updateTerm: (id, body) => request('PATCH', `/terms/${id}`, { body }),
+  deleteTerm: (id) => request('DELETE', `/terms/${id}`),
 
   // Media
   listMedia: (query) => request('GET', '/media', { query }),
@@ -117,8 +121,10 @@ export const api = {
   listIssues: (query) => request('GET', '/issues', { query }),
   runScan: (body) => request('POST', '/scans', { body }),
   updateIssue: (id, state, reason) => request('PATCH', `/issues/${id}`, { body: { state, reason } }),
+  deleteIssue: (id) => request('DELETE', `/issues/${id}`),
   listConnections: () => request('GET', '/connections'),
   updateConnection: (provider, body) => request('PUT', `/connections/${provider}`, { body }),
+  deleteConnection: (provider) => request('DELETE', `/connections/${provider}`),
   syncConnection: (provider, from, to) => request('POST', `/connections/${provider}/sync`, { body: { from, to } }),
   listMetrics: (query) => request('GET', '/metrics', { query }),
 
@@ -126,12 +132,15 @@ export const api = {
   listUsers: (query) => request('GET', '/users', { query }),
   inviteUser: (email, roles) => request('POST', '/users', { body: { email, roles } }),
   updateUser: (id, body) => request('PATCH', `/users/${id}`, { body }),
+  deleteUser: (id) => request('DELETE', `/users/${id}`),
   listRoles: () => request('GET', '/roles'),
   createRole: (name, grants) => request('POST', '/roles', { body: { name, grants } }),
   updateRole: (id, name, grants) => request('PUT', `/roles/${id}`, { body: { name, grants } }),
+  deleteRole: (id) => request('DELETE', `/roles/${id}`),
   listAudit: (query) => request('GET', '/audit', { query }),
   listJobs: (query) => request('GET', '/jobs', { query }),
   retryJob: (id, reason) => request('POST', `/jobs/${id}/retry`, { body: { reason } }),
+  deleteJob: (id) => request('DELETE', `/jobs/${id}`),
 
   // Public
   publicManifest: (release) => request('GET', '/public/manifest', { query: { release } }),

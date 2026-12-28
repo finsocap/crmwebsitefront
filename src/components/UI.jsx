@@ -1,4 +1,5 @@
-import { X, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { X, AlertCircle, CheckCircle2, Loader2, Eye, EyeOff } from 'lucide-react';
 
 const STATUS_STYLES = {
   draft: 'bg-zinc-100 text-zinc-700 border-zinc-200',
@@ -65,14 +66,31 @@ export function Button({ variant = 'primary', size = 'md', loading, children, cl
   );
 }
 
-export function Input({ label, className = '', ...props }) {
+export function Input({ label, className = '', type, ...props }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === 'password';
+  const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
+
   return (
     <label className={`block ${className}`}>
       {label && <span className="block text-xs font-medium text-zinc-700 mb-1.5">{label}</span>}
-      <input
-        className="w-full px-3 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400"
-        {...props}
-      />
+      <div className="relative">
+        <input
+          type={inputType}
+          className={`w-full px-3 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 ${isPassword ? 'pr-9' : ''}`}
+          {...props}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+          >
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        )}
+      </div>
     </label>
   );
 }
