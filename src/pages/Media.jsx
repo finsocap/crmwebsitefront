@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Upload, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
+import { compressToWebp } from '../lib/compressImage';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader, Card, Badge, Button, Input, Modal, ErrorBanner, NoticeBanner, EmptyState, fmtDate } from '../components/UI';
 
@@ -28,8 +29,9 @@ export default function Media() {
     if (!file) return;
     setBusy(true); setErr(null);
     try {
+      const webpFile = await compressToWebp(file);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', webpFile);
       fd.append('folder', folder || '/');
       fd.append('alt', alt);
       fd.append('caption', caption);

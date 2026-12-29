@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bold, Italic, Underline, Heading2, Heading3, List, ListOrdered, Quote, Link2, ImagePlus, Loader2, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
+import { compressToWebp } from '../lib/compressImage';
 
 /** Clean ChatGPT / Google Docs pasted HTML: strip utm params, junk inline styles, and empty wrappers. */
 export function cleanPastedHtml(raw) {
@@ -72,8 +73,9 @@ export default function RichEditor({ value = '', onChange, placeholder = 'Paste 
     if (!file) return;
     setUploading(true);
     try {
+      const webpFile = await compressToWebp(file);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', webpFile);
       fd.append('folder', '/blog');
       fd.append('alt', file.name.replace(/\.[^.]+$/, ''));
       const out = await api.uploadMedia(fd);

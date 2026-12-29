@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Upload, Image as ImageIcon, X, Loader2 } from 'lucide-react';
 import { api } from '../api/client';
+import { compressToWebp } from '../lib/compressImage';
 import { Button, Input, Modal } from './UI';
 
 export default function ImagePicker({ url = '', alt = '', onChange, label = 'Image' }) {
@@ -14,8 +15,9 @@ export default function ImagePicker({ url = '', alt = '', onChange, label = 'Ima
     if (!file) return;
     setBusy(true); setErr('');
     try {
+      const webpFile = await compressToWebp(file);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', webpFile);
       fd.append('folder', '/uploads');
       fd.append('alt', alt || file.name.replace(/\.[^.]+$/, ''));
       const out = await api.uploadMedia(fd);
