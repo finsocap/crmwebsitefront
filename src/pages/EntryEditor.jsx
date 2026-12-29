@@ -204,6 +204,11 @@ export default function EntryEditor() {
         subtitle={`${item.kind} · ${item.locale} · v${doc.seq}`}
         actions={
           <div className="flex items-center gap-2">
+            {doc.seoScore && (
+              <button type="button" onClick={() => setTab('seo')} className="px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold cursor-pointer">
+                Auto SEO {doc.seoScore.score}/100
+              </button>
+            )}
             <Badge value={item.status} />
             <Button variant="secondary" size="sm" onClick={openPreview}><Eye className="w-3.5 h-3.5" /> Preview</Button>
             {can('edit') && <Button variant="secondary" size="sm" loading={busy} onClick={saveDraft}><Save className="w-3.5 h-3.5" /> Save Draft</Button>}
@@ -316,37 +321,47 @@ export default function EntryEditor() {
 
       {tab === 'seo' && (
         <div className="grid lg:grid-cols-3 gap-6 max-w-5xl">
-          <Card className="lg:col-span-2 p-5 space-y-4">
-            <Input label="SEO Title" value={doc.seo?.title || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), title: e.target.value || null } })} placeholder="Defaults to page title" />
-            <Textarea label="Meta Description" rows={3} value={doc.seo?.description || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), description: e.target.value || null } })} placeholder="Short summary for Google search results (70–160 chars)" />
-            <div className="grid md:grid-cols-2 gap-4">
-              <Input label="Canonical URL" value={doc.seo?.canonical || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), canonical: e.target.value || null } })} placeholder="https://www.finsocap.com/..." />
-              <Select label="Search Indexing" value={doc.seo?.robots || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), robots: e.target.value || null } })}>
-                <option value="">Index & Follow (default)</option>
-                <option value="index,follow">index,follow</option>
-                <option value="noindex,follow">noindex,follow</option>
-                <option value="noindex,nofollow">noindex,nofollow</option>
-              </Select>
-            </div>
-          </Card>
+          <div className="lg:col-span-2 space-y-5">
+            <Card className="p-5 bg-zinc-50/60 space-y-1">
+              <div className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-2">Google Search Preview (Auto-generated)</div>
+              <div className="text-xs text-emerald-700 font-mono truncate">{doc.seo?.canonical || `https://www.finsocap.com${doc.path || '/'}`}</div>
+              <div className="text-lg font-medium text-blue-700 leading-snug">{doc.seo?.title || doc.title}</div>
+              <div className="text-xs text-zinc-600 leading-relaxed">{doc.seo?.description || doc.data?.summary || 'Auto-generated on save/publish.'}</div>
+            </Card>
 
-          <Card className="p-5 space-y-4">
-            <h3 className="font-semibold text-sm">SEO Score</h3>
-            <div className="flex gap-2">
-              <Input placeholder="Focus keyword" value={focusKw} onChange={(e) => setFocusKw(e.target.value)} className="flex-1" />
-              <Button size="sm" variant="secondary" onClick={runSeoCheck}><SearchCheck className="w-3.5 h-3.5" /> Check</Button>
-            </div>
-            {seoScore && (
-              <div className="space-y-2">
-                <div className="text-3xl font-semibold text-zinc-950">{seoScore.score}<span className="text-sm text-zinc-400">/100</span></div>
-                {seoScore.checks.map((c) => (
-                  <div key={c.code} className="flex items-center justify-between text-xs py-1 border-b border-zinc-100">
-                    <span className="text-zinc-600">{c.code.replace(/_/g, ' ')}</span>
-                    <Badge value={c.ok ? 'done' : 'open'} />
-                  </div>
-                ))}
+            <Card className="p-5 space-y-4">
+              <div className="text-xs text-zinc-500">SEO is generated automatically on every save &amp; publish. Edit below only if you want to override.</div>
+              <Input label="SEO Title" value={doc.seo?.title || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), title: e.target.value || null } })} placeholder="Auto-generated from title" />
+              <Textarea label="Meta Description" rows={3} value={doc.seo?.description || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), description: e.target.value || null } })} placeholder="Auto-generated from summary / article" />
+              <div className="grid md:grid-cols-2 gap-4">
+                <Input label="Canonical URL" value={doc.seo?.canonical || ''} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), canonical: e.target.value || null } })} placeholder="Auto-generated from URL path" />
+                <Select label="Google Indexing" value={doc.seo?.robots || 'index,follow'} onChange={(e) => setDoc({ ...doc, seo: { ...(doc.seo || {}), robots: e.target.value } })}>
+                  <option value="index,follow">Index &amp; Follow (default)</option>
+                  <option value="noindex,follow">Noindex, Follow</option>
+                  <option value="noindex,nofollow">Noindex, Nofollow</option>
+                </Select>
               </div>
-            )}
+            </Card>
+          </div>
+
+          <Card className="p-5 space-y-4 h-fit">
+            <div>
+              <div className="text-xs font-medium text-zinc-500">Auto-SEO Score</div>
+              <div className="text-4xl font-bold text-zinc-950 mt-1">
+                {doc.seoScore?.score ?? '—'}<span className="text-sm font-normal text-zinc-400">/100</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              {(doc.seoScore?.checks || []).map((c) => (
+                <div key={c.code} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-zinc-100 last:border-0">
+                  <div>
+                    <div className="text-zinc-800 font-medium">{c.label}</div>
+                    <div className="text-[11px] text-zinc-400 truncate max-w-[160px]">{c.value}</div>
+                  </div>
+                  <Badge value={c.ok ? 'done' : 'open'} />
+                </div>
+              ))}
+            </div>
           </Card>
         </div>
       )}

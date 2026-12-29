@@ -5,7 +5,7 @@ import Catalogue from './Catalogue';
 import Library from './Library';
 import { PeoplePage, TermsPage } from './BlogAdmin';
 import { ReviewInbox, CalendarPage, ReleasesPage } from './Publishing';
-import { IssuesPage, MetricsPage, ConnectionsPage } from './SeoInsights';
+import { MetricsPage, ConnectionsPage } from './SeoInsights';
 import { UsersPage, RolesPage, AuditPage, JobsPage } from './Admin';
 
 function Tabs({ tabs, active, onChange }) {
@@ -66,7 +66,6 @@ export function SettingsHub() {
     { key: 'calendar', label: 'Schedule', perm: 'read' },
     { key: 'shell', label: 'Menus & Theme', perm: 'read' },
     { key: 'redirects', label: 'Redirects', perm: 'read' },
-    { key: 'issues', label: 'SEO Issues', perm: 'seo' },
     { key: 'metrics', label: 'Analytics', perm: 'insights' },
     { key: 'connections', label: 'Connections', perm: 'admin' },
     { key: 'users', label: 'Team', perm: 'admin' },
@@ -86,7 +85,6 @@ export function SettingsHub() {
       {tab === 'calendar' && <CalendarPage />}
       {tab === 'shell' && <EntriesList title="Menus, Header, Footer & Theme" subtitle="Global site design and navigation" allowedKinds={['menu', 'header', 'footer', 'theme', 'settings', 'section', 'template']} defaultKind="menu" />}
       {tab === 'redirects' && <EntriesList title="Redirects" subtitle="301, 302, and 410 URL rules" fixedKind="redirect" />}
-      {tab === 'issues' && <IssuesPage />}
       {tab === 'metrics' && <MetricsPage />}
       {tab === 'connections' && <ConnectionsPage />}
       {tab === 'users' && <UsersPage />}

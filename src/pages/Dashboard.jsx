@@ -11,7 +11,6 @@ export default function Dashboard() {
   const [ov, setOv] = useState(null);
   const [recent, setRecent] = useState([]);
   const [due, setDue] = useState([]);
-  const [issues, setIssues] = useState([]);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,10 +23,6 @@ export default function Dashboard() {
         api.listSchedules({ state: 'waiting', limit: 5 }),
       ]);
       setOv(o); setRecent(e.items || []); setDue(s.items || []);
-      if (can('seo')) {
-        const is = await api.listIssues({ state: 'open', limit: 5 });
-        setIssues(is.items || []);
-      }
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
 
@@ -111,24 +106,6 @@ export default function Dashboard() {
               {!due.length && <div className="px-5 py-8 text-center text-xs text-zinc-400">No scheduled publications.</div>}
             </div>
           </Card>
-
-          {can('seo') && (
-            <Card className="overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-zinc-100 flex items-center justify-between">
-                <h2 className="font-semibold text-sm text-zinc-950">Open SEO issues</h2>
-                <Link to="/admin/settings" className="text-xs text-zinc-500 hover:text-zinc-950">View all →</Link>
-              </div>
-              <div className="divide-y divide-zinc-100">
-                {issues.map((i) => (
-                  <div key={i.id} className="px-5 py-3 text-xs flex items-center justify-between gap-2">
-                    <div className="min-w-0"><div className="font-mono truncate text-zinc-900">{i.path}</div><div className="text-zinc-500 truncate">{i.target}</div></div>
-                    <Badge value={i.code} />
-                  </div>
-                ))}
-                {!issues.length && <div className="px-5 py-8 text-center text-xs text-zinc-400">No open issues.</div>}
-              </div>
-            </Card>
-          )}
         </div>
       </div>
     </div>

@@ -125,12 +125,7 @@ export const api = {
   retireMedia: (id) => request('DELETE', `/media/${id}`),
   replaceMedia: (id, newId, targets) => request('POST', `/media/${id}/replace`, { body: { newId, targets } }),
 
-  // SEO & Insights
-  seoCheck: (revision, focus) => request('POST', '/seo/check', { body: { revision, focus } }),
-  listIssues: (query) => request('GET', '/issues', { query }),
-  runScan: (body) => request('POST', '/scans', { body }),
-  updateIssue: (id, state, reason) => request('PATCH', `/issues/${id}`, { body: { state, reason } }),
-  deleteIssue: (id) => request('DELETE', `/issues/${id}`),
+  // Insights (SEO is now automatic on every entry)
   listConnections: () => request('GET', '/connections'),
   updateConnection: (provider, body) => request('PUT', `/connections/${provider}`, { body }),
   deleteConnection: (provider) => request('DELETE', `/connections/${provider}`),
