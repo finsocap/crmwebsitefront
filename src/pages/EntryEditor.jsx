@@ -238,6 +238,15 @@ export default function EntryEditor() {
 
           {item.kind === 'post' && (
             <Card className="p-5 space-y-4">
+              <Select
+                label="Blog Category"
+                value={doc.data?.category || 'Compliance & Tax'}
+                onChange={(e) => setDoc({ ...doc, data: { ...(doc.data || {}), category: e.target.value } })}
+              >
+                {['Compliance & Tax', 'GST', 'Income Tax', 'Business Registration', 'Banking & Finance', 'Accounting & Bookkeeping', 'MSME & Startups'].map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </Select>
               <ImagePicker
                 label="Featured Blog Image"
                 url={doc.data?.featuredImage || ''}
