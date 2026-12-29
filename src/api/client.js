@@ -33,7 +33,7 @@ function qs(params) {
   return s ? `?${s}` : '';
 }
 
-export async function request(method, path, { query, body, headers = {}, raw = false } = {}) {
+export async function request(method, path, { query, body, headers = {}, raw = false, _retried = false } = {}) {
   const isForm = body instanceof FormData;
   const h = { ...headers };
   if (!isForm && body !== undefined) h['Content-Type'] = 'application/json';
@@ -57,6 +57,15 @@ export async function request(method, path, { query, body, headers = {}, raw = f
   const data = await res.json();
   if (!res.ok) {
     const e = data?.error || {};
+    if (e.code === 'csrf' && !_retried && !['GET', 'HEAD'].includes(method)) {
+      try {
+        const me = await request('GET', '/me');
+        if (me?.csrf) {
+          setAuth(memToken, me.csrf);
+          return request(method, path, { query, body, headers, raw, _retried: true });
+        }
+      } catch {}
+    }
     throw new ApiError(res.status, e.code || 'error', e.detail, e.request || res.headers.get('x-request-id'));
   }
   return data;

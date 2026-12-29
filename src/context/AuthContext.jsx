@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   const bootstrap = useCallback(async () => {
     try {
       const data = await api.me();
-      setAuth(sessionStorage.getItem('fcms_token'), data.csrf);
+      setAuth(sessionStorage.getItem('fcms_token'), data.csrf || sessionStorage.getItem('fcms_csrf'));
       setUser(data.user);
       setRights(data.rights || []);
     } catch {
